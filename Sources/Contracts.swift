@@ -48,15 +48,16 @@ struct PassThroughRewriter: TranscriptRewriter {
 }
 
 enum OutputResult {
-    case pasteRequested
+    case insertionRequested
+    case copyAvailable
     case copied
     case awaitingTextField
 }
 
 @MainActor
 protocol TextOutput {
-    func deliver(_ text: String, onDeferredPaste: @escaping @MainActor (Bool) -> Void) throws -> OutputResult
-    func cancelPendingPaste()
+    func deliver(_ text: String, onDeferredInsertion: @escaping @MainActor (Bool) -> Void) throws -> OutputResult
+    func cancelPendingInsertion()
     func copy(_ text: String) throws
 }
 

@@ -117,6 +117,7 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     let login = LoginStartup()
     let updates = AppUpdates()
     let languages: LanguageSettings
+    let smartDictation: SmartDictation
     private let trigger: any Trigger = MacHotKey()
     private let holdTrigger = MacHoldShortcut()
     private let transcriber: LanguageTranscriber
@@ -129,16 +130,18 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     override init() {
         let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL.appendingPathComponent("Contents/Resources")
         let languages = LanguageSettings(resources: resources)
-        let transcriber = LanguageTranscriber(catalog: languages.catalog, files: languages.files)
+        let transcriber = LanguageTranscriber(catalog: languages.catalog, files: languages.files, defaults: .standard)
         self.languages = languages
         self.transcriber = transcriber
-        controller = SessionController(
+        let controller = SessionController(
             audio: MacAudioCapture(),
             transcriber: transcriber,
             language: languages.selectedCode,
             output: MacTextOutput(),
             feedback: feedback
         )
+        self.controller = controller
+        smartDictation = SmartDictation(controller: controller)
         super.init()
     }
 
@@ -146,6 +149,7 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
         refreshAccess()
         login.refresh()
         updates.schedule()
+        smartDictation.start()
         Self.logger.notice("Hold listener installed: \(self.hold.isListening, privacy: .public), missing access: \(self.access.missing.map(\.rawValue).joined(separator: ", "), privacy: .public)")
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(activeAppChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil
@@ -298,6 +302,7 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         languages.cancelDownload()
+        smartDictation.stop()
         transcriberWarmup?.cancel()
         trigger.uninstall()
         holdTrigger.uninstall()
@@ -386,6 +391,27 @@ private struct DictationSettingsView: View {
             }
 
             Section("General") {
+                Toggle("Smart Dictation", isOn: Binding(
+                    get: { delegate.smartDictation.enabled },
+                    set: { delegate.smartDictation.setEnabled($0) }
+                ))
+                .disabled(!idle)
+                if delegate.smartDictation.enabled {
+                    switch delegate.smartDictation.setup {
+                    case .downloadNeeded, .failed:
+                        LabeledContent {
+                            Button("Download (1.1 GB)") { delegate.smartDictation.download() }
+                        } label: {
+                            Text(delegate.smartDictation.setup == .failed ? "Smart Dictation setup failed" : "One-time download")
+                        }
+                    case .downloading:
+                        ProgressView("Downloading Smart Dictation…")
+                    case .preparing:
+                        ProgressView("Preparing Smart Dictation…")
+                    case .ready:
+                        EmptyView()
+                    }
+                }
                 Toggle("Open at Login", isOn: Binding(
                     get: { delegate.login.enabled },
                     set: { delegate.login.setEnabled($0) }

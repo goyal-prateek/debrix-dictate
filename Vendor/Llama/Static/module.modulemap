@@ -1,0 +1,4 @@
+module llama [system] {
+    header "../llama.framework/Versions/A/Headers/llama.h"
+    export *
+}

@@ -1,7 +1,10 @@
 import Foundation
+import OSLog
 
 @MainActor
 final class SessionController {
+    private static let logger = Logger(subsystem: "local.dictation.macos", category: "Delivery")
+
     private struct Recognition {
         let transcriber: any Transcriber
         let language: String
@@ -89,7 +92,7 @@ final class SessionController {
 
     private func start(held: Bool) {
         guard case .idle = state else { return }
-        output.cancelPendingPaste()
+        output.cancelPendingInsertion()
         let session = Session(rewriter: rewriter, recognition: recognition, held: held)
         result = nil
         lastMeterSample = 0
@@ -123,7 +126,7 @@ final class SessionController {
     func cancel() {
         switch state {
         case .idle:
-            output.cancelPendingPaste()
+            output.cancelPendingInsertion()
             return
         case .preparing, .recording, .processing: break
         }
@@ -134,7 +137,7 @@ final class SessionController {
 
     func copyResult() {
         guard let result, case .idle = state else { return }
-        output.cancelPendingPaste()
+        output.cancelPendingInsertion()
         do {
             try output.copy(result)
             show(.idle, "Copied")
@@ -177,6 +180,7 @@ final class SessionController {
                 let raw = transcription.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard isProcessing(id) else { return }
                 guard !raw.isEmpty else {
+                    Self.logger.notice("No speech detected")
                     finish("No speech detected")
                     return
                 }
@@ -192,6 +196,7 @@ final class SessionController {
                         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
                         if !trimmed.isEmpty { cleaned = trimmed }
                     case .discard:
+                        Self.logger.notice("Smart Dictation discarded the take")
                         finish("Dictation discarded")
                         return
                     case nil:
@@ -202,13 +207,17 @@ final class SessionController {
                 let text = cleaned ?? raw
                 let cleanupFailed = rewriter != nil && cleaned == nil
                 result = text
-                let pasteMessage = cleanupFailed ? "Paste requested (raw transcript)" : "Paste requested"
-                switch try output.deliver(text, onDeferredPaste: { [weak self] pasted in
-                    self?.show(.idle, pasted ? pasteMessage : "Transcript ready")
-                }) {
-                case .pasteRequested: finish(pasteMessage)
+                let insertionMessage = cleanupFailed ? "Text inserted (raw transcript)" : "Text inserted"
+                let delivery = try output.deliver(text, onDeferredInsertion: { [weak self] inserted in
+                    Self.logger.notice("Deferred insertion requested: \(inserted, privacy: .public)")
+                    self?.show(.idle, inserted ? insertionMessage : "Transcript ready")
+                })
+                Self.logger.notice("Dictation delivery: \(String(describing: delivery), privacy: .public)")
+                switch delivery {
+                case .insertionRequested: finish(insertionMessage)
+                case .copyAvailable: finish("Couldn’t insert text. Copy Result is available.")
                 case .copied: finish("Copied to clipboard")
-                case .awaitingTextField: finish("Copied. Click a text field to paste.")
+                case .awaitingTextField: finish("Copied. Click a text field to insert it.")
                 }
             } catch {
                 guard isProcessing(id) else { return }

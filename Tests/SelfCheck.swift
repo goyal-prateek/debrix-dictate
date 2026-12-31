@@ -104,9 +104,9 @@ struct SelfCheck {
         await gated.waitUntilStarted()
         await gated.complete("Current result")
         await check { feedback.status.canCopy }
-        precondition(feedback.status.message == "Copied. Click a text field to paste.")
-        output.completeDeferredPaste(true)
-        precondition(feedback.status.message == "Paste requested")
+        precondition(feedback.status.message == "Copied. Click a text field to insert it.")
+        output.completeDeferredInsertion(true)
+        precondition(feedback.status.message == "Text inserted")
         gatedController.copyResult()
         precondition(output.delivered == [transcript, "Current result"])
         precondition(output.copied == ["Current result"])
@@ -117,14 +117,14 @@ struct SelfCheck {
         await gated.waitUntilStarted()
         await gated.complete("Cancel this pending paste")
         await check { feedback.status.canCopy }
-        precondition(output.deferredPaste != nil)
+        precondition(output.deferredInsertion != nil)
         gatedController.start()
-        precondition(output.deferredPaste == nil)
+        precondition(output.deferredInsertion == nil)
         gatedController.cancel()
-        print("Session passed recording meter, repeat-stop, automatic-stop, cancellation, permission denial, silence, copy, and deferred paste checks.")
+        print("Session passed recording meter, repeat-stop, automatic-stop, cancellation, permission denial, silence, copy, and deferred insertion checks.")
 
         audio.samples = samples
-        output.result = .pasteRequested
+        output.result = .insertionRequested
         let beforeHold = output.delivered
         controller.beginHold()
         controller.endHold()
@@ -140,13 +140,13 @@ struct SelfCheck {
         await check { feedback.status.phase == .recording }
         controller.endHold(cancelled: true)
         precondition(feedback.status.message == "Cancelled" && output.delivered == beforeHold + [transcript])
-        print("Hold session passed early release, release-to-paste, repeat release, and interruption checks.")
+        print("Hold session passed early release, release-to-insert, repeat release, and interruption checks.")
 
         let cases: [(StubRewriter?, String, String)] = [
-            (.cleaned, "Cleaned result", "Paste requested"),
-            (.failed, transcript, "Paste requested (raw transcript)"),
-            (.empty, transcript, "Paste requested (raw transcript)"),
-            (nil, transcript, "Paste requested"),
+            (.cleaned, "Cleaned result", "Text inserted"),
+            (.failed, transcript, "Text inserted (raw transcript)"),
+            (.empty, transcript, "Text inserted (raw transcript)"),
+            (nil, transcript, "Text inserted"),
         ]
         for (rewriter, expected, status) in cases {
             controller.setRewriter(rewriter)
@@ -203,6 +203,11 @@ struct SelfCheck {
             files: LanguagePackFiles(resources: resources, downloads: testDirectory)
         )
         let english = try loadSpeech("auto-english.pcm", from: fixtures)
+        let shortEnglish = Array(english.dropFirst(9_600).prefix(dictationSampleRate))
+        let fallbackEnglish = try await detector.transcribe(shortEnglish, language: LanguageCatalog.automatic)
+        precondition(fallbackEnglish.language == "en" && fallbackEnglish.text.lowercased().contains("updated report"))
+        let detectedSilence = try await detector.transcribe(silenceSamples, language: LanguageCatalog.automatic)
+        precondition(detectedSilence.text.isEmpty)
         let detectedEnglish = try await detector.transcribe(english, language: LanguageCatalog.automatic)
         precondition(detectedEnglish.language == "en" && detectedEnglish.text.lowercased().contains("updated report"))
         let hindi = try loadSpeech("auto-hindi.pcm", from: fixtures)
@@ -212,7 +217,7 @@ struct SelfCheck {
         } catch LanguageTranscriber.RecognitionError.missingPack(let name) {
             precondition(name == "Hindi / Hinglish")
         }
-        print("Auto Detect recognized English offline and requested the missing Hindi pack.")
+        print("Auto Detect handled unclear short speech and silence offline, and requested the missing Hindi pack.")
     }
 
     private static func loadSpeech(_ name: String, from directory: URL) throws -> [Float] {
@@ -332,21 +337,21 @@ private final class FakeAudio: AudioCapture {
 private final class FakeOutput: TextOutput {
     var delivered: [String] = []
     var copied: [String] = []
-    var result: OutputResult = .pasteRequested
+    var result: OutputResult = .insertionRequested
 
-    private(set) var deferredPaste: (@MainActor (Bool) -> Void)?
+    private(set) var deferredInsertion: (@MainActor (Bool) -> Void)?
 
-    func deliver(_ text: String, onDeferredPaste: @escaping @MainActor (Bool) -> Void) throws -> OutputResult {
+    func deliver(_ text: String, onDeferredInsertion: @escaping @MainActor (Bool) -> Void) throws -> OutputResult {
         delivered.append(text)
-        if result == .awaitingTextField { deferredPaste = onDeferredPaste }
+        if result == .awaitingTextField { deferredInsertion = onDeferredInsertion }
         return result
     }
 
-    func cancelPendingPaste() { deferredPaste = nil }
+    func cancelPendingInsertion() { deferredInsertion = nil }
 
-    func completeDeferredPaste(_ pasted: Bool) {
-        let complete = deferredPaste
-        cancelPendingPaste()
+    func completeDeferredInsertion(_ pasted: Bool) {
+        let complete = deferredInsertion
+        cancelPendingInsertion()
         complete?(pasted)
     }
 

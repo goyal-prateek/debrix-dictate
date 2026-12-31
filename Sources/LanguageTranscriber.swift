@@ -1,14 +1,19 @@
 import Foundation
 
 actor LanguageTranscriber: Transcriber {
+    private static let lastLanguageKey = "LastSuccessfulDictationLanguage"
     private let catalog: LanguageCatalog
     private let files: LanguagePackFiles
+    private let defaults: UserDefaults?
+    private var lastLanguage: String
     private var detector: Detector?
     private var current: (url: URL, engine: TinyASRTranscriber)?
 
-    init(catalog: LanguageCatalog, files: LanguagePackFiles) {
+    init(catalog: LanguageCatalog, files: LanguagePackFiles, defaults: UserDefaults? = nil) {
         self.catalog = catalog
         self.files = files
+        self.defaults = defaults
+        lastLanguage = defaults?.string(forKey: Self.lastLanguageKey) ?? "en"
     }
 
     func preload(language: String) async throws {
@@ -22,18 +27,24 @@ actor LanguageTranscriber: Transcriber {
 
     func transcribe(_ samples: [Float], language: String) async throws -> Transcription {
         try Task.checkCancellation()
-        let code: String
+        var code = language
         if language == LanguageCatalog.automatic {
-            let detected = try languageDetector().detect(samples)
-            guard let supported = catalog.recognitionCode(for: detected) else {
-                throw RecognitionError.unsupported(catalog.name(for: detected))
+            if let detected = try languageDetector().detect(samples) {
+                guard let supported = catalog.recognitionCode(for: detected) else {
+                    throw RecognitionError.unsupported(catalog.name(for: detected))
+                }
+                code = supported
+            } else {
+                code = catalog.packs(for: lastLanguage).contains(where: files.isInstalled) ? lastLanguage : "en"
             }
-            code = supported
-        } else {
-            code = language
         }
         try Task.checkCancellation()
-        return try await recognizer(for: code).transcribe(samples, language: code)
+        let transcription = try await recognizer(for: code).transcribe(samples, language: code)
+        if !transcription.text.isEmpty, lastLanguage != code {
+            lastLanguage = code
+            defaults?.set(code, forKey: Self.lastLanguageKey)
+        }
+        return transcription
     }
 
     private func recognizer(for code: String) throws -> TinyASRTranscriber {
@@ -82,8 +93,8 @@ actor LanguageTranscriber: Transcriber {
 
         deinit { tinylid_free(handle) }
 
-        func detect(_ samples: [Float]) throws -> String {
-            guard !samples.isEmpty else { throw RecognitionError.noSpeech }
+        func detect(_ samples: [Float]) throws -> String? {
+            guard !samples.isEmpty else { return nil }
             var speech = [Float](repeating: 0, count: samples.count)
             let count = samples.withUnsafeBufferPointer { audio in
                 speech.withUnsafeMutableBufferPointer { destination in
@@ -91,7 +102,7 @@ actor LanguageTranscriber: Transcriber {
                 }
             }
             guard count >= 0 else { throw RecognitionError.detectorUnavailable }
-            guard count > 0 else { throw RecognitionError.noSpeech }
+            guard count > 0 else { return nil }
             try Task.checkCancellation()
 
             var scores = [Float](repeating: 0, count: codes.count)
@@ -104,20 +115,18 @@ actor LanguageTranscriber: Transcriber {
             let ranked = zip(codes, scores).sorted { $0.1 > $1.1 }
             guard let best = ranked.first, best.0 != "other", best.0 != "nospeech",
                   best.1 >= 0.40, best.1 - (ranked.dropFirst().first?.1 ?? 0) >= 0.12
-            else { throw RecognitionError.uncertain }
+            else { return nil }
             return best.0
         }
     }
 
     enum RecognitionError: LocalizedError {
-        case detectorUnavailable, noSpeech, uncertain
+        case detectorUnavailable
         case missingPack(String), unsupported(String)
 
         var errorDescription: String? {
             switch self {
             case .detectorUnavailable: "Auto Detect is unavailable. Choose a language manually."
-            case .noSpeech: "No speech detected"
-            case .uncertain: "Language unclear. Try a longer take or choose a language manually."
             case .missingPack(let name): "\(name) needs a download in Dictation Language."
             case .unsupported(let name): "No dictation pack is available for \(name)."
             }

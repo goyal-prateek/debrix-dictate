@@ -2,6 +2,19 @@ import CryptoKit
 import Foundation
 import zlib
 
+func matchesModelFile(_ file: URL, bytes: Int64, sha256: String) throws -> Bool {
+    let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize
+    guard size.map(Int64.init) == bytes else { return false }
+    let input = try FileHandle(forReadingFrom: file)
+    defer { try? input.close() }
+    var hash = SHA256()
+    while let data = try input.read(upToCount: 256 * 1024), !data.isEmpty {
+        try Task.checkCancellation()
+        hash.update(data: data)
+    }
+    return hash.finalize().map { String(format: "%02x", $0) }.joined() == sha256
+}
+
 struct LanguageCatalog: Decodable, Sendable {
     static let automatic = "auto"
     private static let indianLanguageCodes: Set<String> = [
@@ -129,17 +142,9 @@ actor LanguagePackInstaller {
     }
 
     private static func verify(_ archive: URL, matches pack: LanguageCatalog.Pack) throws {
-        let size = try archive.resourceValues(forKeys: [.fileSizeKey]).fileSize
-        guard size.map(Int64.init) == pack.bytes else { throw InstallError.archive }
-        let input = try FileHandle(forReadingFrom: archive)
-        defer { try? input.close() }
-        var hash = SHA256()
-        while let data = try input.read(upToCount: 256 * 1024), !data.isEmpty {
-            try Task.checkCancellation()
-            hash.update(data: data)
+        guard try matchesModelFile(archive, bytes: pack.bytes, sha256: pack.sha256) else {
+            throw InstallError.archive
         }
-        let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
-        guard digest == pack.sha256 else { throw InstallError.archive }
     }
 
     private static func unpack(_ archive: URL, to staging: URL) throws {

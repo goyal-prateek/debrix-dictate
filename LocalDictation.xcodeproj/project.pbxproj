@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5C09F016019D4D58BFF06252 /* SmartDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C09F016019D4D58BFF06253 /* SmartDictation.swift */; };
 		6D640A45250D48689C018362 /* AppUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D640A45250D48689C018363 /* AppUpdates.swift */; };
 		61D8F98D8B664C13BC0F3C01 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 61D8F98D8B664C13BC0F3C04 /* LICENSE */; };
 		61D8F98D8B664C13BC0F3C02 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = 61D8F98D8B664C13BC0F3C05 /* NOTICE */; };
@@ -31,9 +32,15 @@
 		CCF6D375A56960C39959DD62 /* TinyASRTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61C1AF64FF2B9679A8B18E70 /* TinyASRTranscriber.swift */; };
 		D4A2825823472AEBBAF8C3D7 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 68959BB3C23FE501E5001477 /* Cocoa.framework */; };
 		E17B6EE89704407A51E33FE9 /* Silero-VAD-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = FC6E089B8D22E93971A6CE20 /* Silero-VAD-LICENSE.txt */; };
+		04C37A029A064D00D919C92D /* Qwen-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 964B6981FF927F9A11DDAACF /* Qwen-LICENSE.txt */; };
+		51B2B6FB0B6EA3276132338E /* llama-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = E189E9290626F134D4B3819C /* llama-LICENSE.txt */; };
+		5D75A7A892CEC2E627DFB5CB /* libllama.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 7857A06A4E6BBCA10C87AACE /* libllama.a */; };
+		ABD455DB123A411F93CE7A4C /* QwenRewriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4028BD031822AC83940B489 /* QwenRewriter.swift */; };
+		61D8F98D8B664C13BC0F3C03 /* llama.cpp notices in Resources */ = {isa = PBXBuildFile; fileRef = 61D8F98D8B664C13BC0F3C06 /* llama.cpp notices */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		5C09F016019D4D58BFF06253 /* SmartDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartDictation.swift; sourceTree = "<group>"; };
 		6D640A45250D48689C018363 /* AppUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdates.swift; sourceTree = "<group>"; };
 		61D8F98D8B664C13BC0F3C04 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = SOURCE_ROOT; };
 		61D8F98D8B664C13BC0F3C05 /* NOTICE */ = {isa = PBXFileReference; lastKnownFileType = text; path = NOTICE; sourceTree = SOURCE_ROOT; };
@@ -54,7 +61,7 @@
 		635BE1AF53317D768CAB867D /* Model-Notices.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "Model-Notices.txt"; sourceTree = "<group>"; };
 		68959BB3C23FE501E5001477 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		7850E520300CAED1734BD5CD /* DictationHUD.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DictationHUD.swift; sourceTree = "<group>"; };
-		7857A06A4E6BBCA10C87AACE /* llama.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = llama.framework; path = Vendor/Llama/llama.framework; sourceTree = SOURCE_ROOT; };
+		7857A06A4E6BBCA10C87AACE /* libllama.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libllama.a; path = Vendor/Llama/Static/libllama.a; sourceTree = SOURCE_ROOT; };
 		87DE1421825E4A29FF1104E8 /* Contracts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Contracts.swift; sourceTree = "<group>"; };
 		964B6981FF927F9A11DDAACF /* Qwen-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "Qwen-LICENSE.txt"; sourceTree = "<group>"; };
 		A24CBC51C4A67DEC86EA1BB0 /* LocalDictation.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = LocalDictation.entitlements; sourceTree = "<group>"; };
@@ -75,6 +82,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D4A2825823472AEBBAF8C3D7 /* Cocoa.framework in Frameworks */,
+				5D75A7A892CEC2E627DFB5CB /* libllama.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -98,6 +106,7 @@
 				39734529D61DEA0795423BF2 /* SessionController.swift */,
 				61C1AF64FF2B9679A8B18E70 /* TinyASRTranscriber.swift */,
 				F4028BD031822AC83940B489 /* QwenRewriter.swift */,
+				5C09F016019D4D58BFF06253 /* SmartDictation.swift */,
 				7850E520300CAED1734BD5CD /* DictationHUD.swift */,
 			);
 			name = Sources;
@@ -124,7 +133,7 @@
 			isa = PBXGroup;
 			children = (
 				6A05C9F08B0B80E1D4B5FA7E /* OS X */,
-				7857A06A4E6BBCA10C87AACE /* llama.framework */,
+				7857A06A4E6BBCA10C87AACE /* libllama.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -218,6 +227,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				96F532231259B802DDAB8B62 /* en-ru-uk.tzf in Resources */,
+				61D8F98D8B664C13BC0F3C03 /* llama.cpp notices in Resources */,
+				51B2B6FB0B6EA3276132338E /* llama-LICENSE.txt in Resources */,
+				04C37A029A064D00D919C92D /* Qwen-LICENSE.txt in Resources */,
 				61D8F98D8B664C13BC0F3C01 /* LICENSE in Resources */,
 				61D8F98D8B664C13BC0F3C02 /* NOTICE in Resources */,
 				9385E1A7202E4644AC60DB12 /* AppIcon.icns in Resources */,
@@ -285,6 +297,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B73D9B9E37CB78F4EC2A2659 /* Contracts.swift in Sources */,
+				ABD455DB123A411F93CE7A4C /* QwenRewriter.swift in Sources */,
+				5C09F016019D4D58BFF06252 /* SmartDictation.swift in Sources */,
 				2A50BD795ECA470F9D5F5F01 /* LanguagePacks.swift in Sources */,
 				2A50BD795ECA470F9D5F5F02 /* LanguagePicker.swift in Sources */,
 				2A50BD795ECA470F9D5F5F07 /* LanguageTranscriber.swift in Sources */,
@@ -435,15 +449,22 @@
 				INFOPLIST_FILE = Resources/Info.plist;
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
+					"\"$(PROJECT_DIR)/Vendor/Llama/Static\"",
 					"\"$(TARGET_TEMP_DIR)/tinyasr/aarch64-apple-darwin/release\"",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ltinyasr",
+					"-lc++",
+					"-framework",
+					Metal,
+					"-framework",
+					Accelerate,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = local.dictation.macos;
 				SDKROOT = macosx;
+				SWIFT_INCLUDE_PATHS = "$(PROJECT_DIR)/Vendor/Llama/Static";
 				SWIFT_OBJC_BRIDGING_HEADER = Sources/TinyASRBridge.h;
 				SWIFT_VERSION = 6.0;
 			};
@@ -465,15 +486,22 @@
 				INFOPLIST_FILE = Resources/Info.plist;
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
+					"\"$(PROJECT_DIR)/Vendor/Llama/Static\"",
 					"\"$(TARGET_TEMP_DIR)/tinyasr/aarch64-apple-darwin/release\"",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ltinyasr",
+					"-lc++",
+					"-framework",
+					Metal,
+					"-framework",
+					Accelerate,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = local.dictation.macos;
 				SDKROOT = macosx;
+				SWIFT_INCLUDE_PATHS = "$(PROJECT_DIR)/Vendor/Llama/Static";
 				SWIFT_OBJC_BRIDGING_HEADER = Sources/TinyASRBridge.h;
 				SWIFT_VERSION = 6.0;
 			};

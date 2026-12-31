@@ -31,7 +31,10 @@ SHA-256: 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
 llama.cpp local inference runtime, b13866
 Source: https://github.com/ggml-org/llama.cpp/releases/tag/b13866
 License: MIT. See llama-LICENSE.txt.
-The framework is the macOS slice of llama-b13866-xcframework.zip.
+The app links an arm64 static library built from b13866 for macOS 14 or later, with embedded Metal shaders.
+Static library SHA-256: 03eda58815a7d55393e05f665ff37d31c06d6ff82ccbe9179a352f337d7d8fa0
+b13866 source archive SHA-256: 4fdfeded37d422bf874c39ba3560aa283524f84101a66f5e09883aa5a82b729a
+The standalone fixture checks can also use the macOS slice of llama-b13866-xcframework.zip.
 Archive SHA-256: 787869a988cd4729bc33ad8a2adbe0b0ab78b520b736aeb4d4995aa3175d3f90
 Additional upstream license texts are in Vendor/Llama/licenses in the source
 and the licenses directory in the app bundle.
