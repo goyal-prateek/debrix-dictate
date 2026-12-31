@@ -1,7 +1,7 @@
-Local Dictation
+Debrix Dictate (formerly Local Dictation)
 Copyright 2026 Local Dictation contributors
 
-The Local Dictation application is licensed under Apache License 2.0.
+The Debrix Dictate application is licensed under Apache License 2.0.
 
 This distribution includes TinyASR source and Telegram Messenger TinyASR and
 TinyLID models under Apache License 2.0, the MIT-licensed Silero VAD model,

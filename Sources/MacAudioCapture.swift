@@ -68,7 +68,7 @@ private enum CaptureError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .alreadyRecording: "A recording is already in progress."
-        case .microphonePermission: "Allow microphone access for Local Dictation in System Settings."
+        case .microphonePermission: "Allow microphone access for Debrix Dictate in System Settings."
         case .noInput: "The microphone isn’t sending audio. Check the input in System Settings."
         case .inputChanged: "The audio device changed. Start a new recording."
         case .inputOverrun: "The Mac couldn’t keep up with microphone audio. Try recording again."

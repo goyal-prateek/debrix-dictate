@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import AVFoundation
 import Observation
+import OSLog
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -14,7 +15,7 @@ struct LocalDictationApp: App {
             DictationMenu(delegate: delegate)
         } label: {
             Image(systemName: delegate.feedback.symbol)
-                .accessibilityLabel("Local Dictation")
+                .accessibilityLabel("Debrix Dictate")
                 .accessibilityValue(delegate.feedback.status.message)
         }
     }
@@ -84,7 +85,7 @@ private final class HoldSettings {
         else { return .globe }
         return shortcut
     }()
-    var needsPermission = false
+    var isListening = false
 
     func setEnabled(_ enabled: Bool) {
         self.enabled = enabled
@@ -99,11 +100,50 @@ private final class HoldSettings {
     }
 }
 
+private enum DictationPermission: String, Identifiable {
+    case inputMonitoring = "Input Monitoring"
+    case accessibility = "Accessibility"
+    case microphone = "Microphone"
+
+    var id: Self { self }
+
+    var name: String {
+        guard self == .accessibility else { return rawValue }
+        if #available(macOS 27.3, *) { return "System & App Protection Override" }
+        if #available(macOS 27.0, *) { return "Device Control and Data Access" }
+        return rawValue
+    }
+
+    var explanation: String {
+        switch self {
+        case .inputMonitoring: "Use your hold shortcut in other apps."
+        case .accessibility: "Use hold shortcuts and paste into other apps."
+        case .microphone: "Record your voice when you dictate."
+        }
+    }
+
+    var settingsPane: String {
+        switch self {
+        case .inputMonitoring: "Privacy_ListenEvent"
+        case .accessibility: "Privacy_Accessibility"
+        case .microphone: "Privacy_Microphone"
+        }
+    }
+}
+
+@MainActor
+@Observable
+private final class DictationAccess {
+    var missing: [DictationPermission] = []
+}
+
 @MainActor
 private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
+    private static let logger = Logger(subsystem: "local.dictation.macos", category: "Permissions")
     let feedback = MenuFeedback()
     let cleanup = CleanupSettings()
     let hold = HoldSettings()
+    let access = DictationAccess()
     let languages: LanguageSettings
     private let trigger: any Trigger = MacHotKey()
     private let holdTrigger = MacHoldShortcut()
@@ -111,6 +151,8 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     private var transcriberWarmup: Task<Void, Never>?
     private var cleanupWarmup: Task<Void, Never>?
     private var languageWindow: NSWindowController?
+    private var settingsWindow: NSWindowController?
+    private var recordingShortcut = false
     let controller: SessionController
 
     override init() {
@@ -131,7 +173,11 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         applyCleanupSettings()
-        applyHoldSettings()
+        refreshAccess()
+        Self.logger.notice("Hold listener installed: \(self.hold.isListening, privacy: .public), missing access: \(self.access.missing.map(\.rawValue).joined(separator: ", "), privacy: .public)")
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(activeAppChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil
+        )
         do {
             try trigger.install { [weak self] in self?.controller.toggle() }
         } catch {
@@ -141,42 +187,98 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        if hold.enabled, hold.needsPermission { applyHoldSettings() }
+        refreshAccess()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { showSettings() }
+        return true
+    }
+
+    @objc private func activeAppChanged() {
+        refreshAccess()
     }
 
     func setHoldEnabled(_ enabled: Bool) {
         hold.setEnabled(enabled)
-        applyHoldSettings()
+        resetHoldShortcut()
+        refreshAccess()
     }
 
     func chooseHoldShortcut() {
-        holdTrigger.uninstall()
+        recordingShortcut = true
+        resetHoldShortcut()
         if let shortcut = HoldShortcutRecorder.choose() {
             hold.setShortcut(shortcut)
             hold.setEnabled(true)
         }
-        applyHoldSettings()
+        recordingShortcut = false
+        refreshAccess()
     }
 
-    func enableHoldAccess() {
-        _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-        if !CGPreflightListenEventAccess() { _ = CGRequestListenEventAccess() }
-        applyHoldSettings()
-    }
-
-    private func applyHoldSettings() {
-        guard hold.enabled else {
-            holdTrigger.uninstall()
-            hold.needsPermission = false
-            return
+    func openAccessSettings(_ permission: DictationPermission) {
+        switch permission {
+        case .inputMonitoring:
+            if !CGPreflightListenEventAccess() { _ = CGRequestListenEventAccess() }
+        case .accessibility:
+            if !AXIsProcessTrusted() {
+                _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+            } else if !CGPreflightPostEventAccess() {
+                _ = CGRequestPostEventAccess()
+            }
+        case .microphone:
+            break
         }
-        hold.needsPermission = !holdTrigger.install(hold.shortcut) { [weak self] event in
-            switch event {
-            case .pressed: self?.controller.beginHold()
-            case .released: self?.controller.endHold()
-            case .cancelled: self?.controller.endHold(cancelled: true)
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(permission.settingsPane)") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    private func resetHoldShortcut() {
+        holdTrigger.uninstall()
+        hold.isListening = false
+    }
+
+    func refreshAccess() {
+        let canListen = CGPreflightListenEventAccess()
+        let canPaste = AXIsProcessTrusted() && CGPreflightPostEventAccess()
+        if hold.enabled, !hold.isListening, !recordingShortcut {
+            hold.isListening = holdTrigger.install(hold.shortcut) { [weak self] event in
+                switch event {
+                case .pressed: self?.controller.beginHold()
+                case .released: self?.controller.endHold()
+                case .cancelled: self?.controller.endHold(cancelled: true)
+                }
             }
         }
+
+        var missing: [DictationPermission] = []
+        if hold.enabled, !hold.isListening, !canListen { missing.append(.inputMonitoring) }
+        if !canPaste { missing.append(.accessibility) }
+        let microphone = AVCaptureDevice.authorizationStatus(for: .audio)
+        if microphone == .denied || microphone == .restricted { missing.append(.microphone) }
+        if access.missing != missing { access.missing = missing }
+    }
+
+    func showSettings() {
+        refreshAccess()
+        if settingsWindow == nil {
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 490, height: 395),
+                styleMask: [.titled, .closable, .resizable],
+                backing: .buffered,
+                defer: false
+            )
+            window.title = "Debrix Dictate Settings"
+            window.minSize = NSSize(width: 450, height: 330)
+            window.isReleasedWhenClosed = false
+            window.contentView = NSHostingView(rootView: DictationSettingsView(delegate: self))
+            window.center()
+            settingsWindow = NSWindowController(window: window)
+        }
+        NSApplication.shared.activate()
+        settingsWindow?.showWindow(nil)
+        settingsWindow?.window?.makeKeyAndOrderFront(nil)
     }
 
     func setCleanupMode(_ mode: QwenRewriter.Mode?) {
@@ -264,6 +366,7 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
         languages.cancelDownload()
         transcriberWarmup?.cancel()
         cleanupWarmup?.cancel()
@@ -278,7 +381,9 @@ private struct DictationMenu: View {
 
     var body: some View {
         let status = delegate.feedback.status
-        Text(status.message)
+        if status.message != "Ready" {
+            Text(status.message)
+        }
         switch status.phase {
         case .idle:
             Button("Start Dictation") { delegate.controller.start() }
@@ -294,62 +399,93 @@ private struct DictationMenu: View {
         }
 
         Divider()
-        Button("Dictation Language · \(delegate.languages.catalog.name(for: delegate.languages.selectedCode))…") {
+        Button("Language · \(delegate.languages.catalog.name(for: delegate.languages.selectedCode))…") {
             delegate.chooseLanguage()
         }
         .disabled(status.phase != .idle)
-
-        Picker("Qwen Mode", selection: Binding(
-            get: { delegate.cleanup.mode },
-            set: { delegate.setCleanupMode($0) }
-        )) {
-            Text("Off").tag(nil as QwenRewriter.Mode?)
-            Text("Cleanup").tag(Optional(QwenRewriter.Mode.cleanup))
-            Text("Smart Dictation").tag(Optional(QwenRewriter.Mode.smart))
-        }
-        .disabled(!delegate.languages.cleanupAvailable || delegate.cleanup.modelURL == nil || status.phase != .idle)
-        Button("Choose Qwen Model…") { delegate.chooseCleanupModel() }
-            .disabled(status.phase != .idle)
-        if let modelURL = delegate.cleanup.modelURL {
-            Text(modelURL.lastPathComponent)
-        }
-        if let cleanupStatus = delegate.cleanup.status {
-            Text(cleanupStatus)
-        }
-        if !delegate.languages.cleanupAvailable {
-            Text("Qwen modes are available for English.")
-        }
+        let setupNeeded = !delegate.access.missing.isEmpty || (delegate.hold.enabled && !delegate.hold.isListening)
+        Button(setupNeeded ? "Finish Setup…" : "Settings…") { delegate.showSettings() }
+            .keyboardShortcut(",", modifiers: .command)
 
         Divider()
-        Toggle("Hold to Dictate", isOn: Binding(
-            get: { delegate.hold.enabled },
-            set: { delegate.setHoldEnabled($0) }
-        ))
-        .disabled(status.phase != .idle)
-        Button("Hold Shortcut · \(delegate.hold.shortcut.label)…") { delegate.chooseHoldShortcut() }
-            .disabled(status.phase != .idle)
-        if delegate.hold.needsPermission {
-            Button("Enable Hold Shortcut Access…") { delegate.enableHoldAccess() }
-                .disabled(status.phase != .idle)
-        }
+        Button("Quit Debrix Dictate") { NSApplication.shared.terminate(nil) }
+    }
+}
 
-        if !AXIsProcessTrusted() || !CGPreflightPostEventAccess() {
-            Button("Enable Pasting…") {
-                let options = ["AXTrustedCheckOptionPrompt": true]
-                if AXIsProcessTrustedWithOptions(options as CFDictionary) {
-                    _ = CGRequestPostEventAccess()
+private struct DictationSettingsView: View {
+    let delegate: DictationAppDelegate
+
+    var body: some View {
+        let idle = delegate.feedback.status.phase == .idle
+        Form {
+            if !delegate.access.missing.isEmpty {
+                Section("Permissions") {
+                    ForEach(delegate.access.missing) { permission in
+                        LabeledContent {
+                            Button("Open System Settings…") { delegate.openAccessSettings(permission) }
+                                .accessibilityLabel("Open \(permission.name) Settings")
+                        } label: {
+                            Text(permission.name)
+                            Text(permission.explanation)
+                        }
+                    }
+                }
+            }
+
+            Section("Shortcuts") {
+                Toggle("Hold to Dictate", isOn: Binding(
+                    get: { delegate.hold.enabled },
+                    set: { delegate.setHoldEnabled($0) }
+                ))
+                .disabled(!idle)
+                if delegate.hold.enabled {
+                    LabeledContent("Hold shortcut") {
+                        Button("\(delegate.hold.shortcut.label)…") { delegate.chooseHoldShortcut() }
+                            .accessibilityLabel("Change hold shortcut, currently \(delegate.hold.shortcut.label)")
+                            .disabled(!idle)
+                    }
+                    if !delegate.hold.isListening {
+                        if delegate.access.missing.contains(.inputMonitoring) || delegate.access.missing.contains(.accessibility) {
+                            Text("Allow access above to use Hold to Dictate.")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            LabeledContent("Hold shortcut is unavailable") {
+                                Button("Retry") { delegate.refreshAccess() }
+                            }
+                        }
+                    }
+                }
+                LabeledContent("Start or stop dictation", value: "⌃⇧Space")
+            }
+
+            Section("Local Text Cleanup") {
+                Picker("Mode", selection: Binding(
+                    get: { delegate.cleanup.mode },
+                    set: { delegate.setCleanupMode($0) }
+                )) {
+                    Text("Off").tag(nil as QwenRewriter.Mode?)
+                    Text("Cleanup").tag(Optional(QwenRewriter.Mode.cleanup))
+                    Text("Smart Dictation").tag(Optional(QwenRewriter.Mode.smart))
+                }
+                .disabled(!idle || !delegate.languages.cleanupAvailable || delegate.cleanup.modelURL == nil)
+                LabeledContent("Qwen model") {
+                    if let url = delegate.cleanup.modelURL {
+                        Text(url.lastPathComponent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .foregroundStyle(.secondary)
+                    }
+                    Button("Choose…") { delegate.chooseCleanupModel() }
+                        .accessibilityLabel("Choose Qwen model")
+                        .disabled(!idle)
+                }
+                if let cleanupStatus = delegate.cleanup.status {
+                    Text(cleanupStatus).foregroundStyle(.secondary)
+                } else if !delegate.languages.cleanupAvailable {
+                    Text("Text cleanup is available for English dictation.").foregroundStyle(.secondary)
                 }
             }
         }
-        let microphone = AVCaptureDevice.authorizationStatus(for: .audio)
-        if microphone == .denied || microphone == .restricted {
-            Button("Open Microphone Settings…") {
-                if let settings = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
-                    NSWorkspace.shared.open(settings)
-                }
-            }
-        }
-        Text("Shortcut  ⌃⇧Space")
-        Button("Quit Local Dictation") { NSApplication.shared.terminate(nil) }
+        .formStyle(.grouped)
     }
 }

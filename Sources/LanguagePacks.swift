@@ -175,7 +175,7 @@ actor LanguagePackInstaller {
             switch self {
             case .response: "The model server didn’t return the language pack. Try again."
             case .archive: "The download didn’t match the expected language pack. Try again."
-            case .storage: "Local Dictation couldn’t save the language pack."
+            case .storage: "Debrix Dictate couldn’t save the language pack."
             case .unsupported: "The downloaded pack does not support the listed languages."
             }
         }

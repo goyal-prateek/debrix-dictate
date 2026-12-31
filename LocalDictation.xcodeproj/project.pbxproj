@@ -77,7 +77,7 @@
 		964B6981FF927F9A11DDAACF /* Qwen-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "Qwen-LICENSE.txt"; sourceTree = "<group>"; };
 		A24CBC51C4A67DEC86EA1BB0 /* LocalDictation.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = LocalDictation.entitlements; sourceTree = "<group>"; };
 		ACB9D73C94A73942498F851F /* en-ru-uk.tzf */ = {isa = PBXFileReference; includeInIndex = 1; name = "en-ru-uk.tzf"; path = "Models/en-ru-uk.tzf"; sourceTree = "<group>"; };
-		DFD0A5633305F8B7A0659666 /* Local Dictation.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Local Dictation.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		DFD0A5633305F8B7A0659666 /* Debrix Dictate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Debrix Dictate.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E189E9290626F134D4B3819C /* llama-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "llama-LICENSE.txt"; sourceTree = "<group>"; };
 		E88AC6265322EEC14DF19537 /* MacHotKey.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacHotKey.swift; sourceTree = "<group>"; };
 		63F6442CD5614FFDA86F70AB /* MacHoldShortcut.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacHoldShortcut.swift; sourceTree = "<group>"; };
@@ -133,7 +133,7 @@
 		806A42DD9BAB1049665A5902 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				DFD0A5633305F8B7A0659666 /* Local Dictation.app */,
+				DFD0A5633305F8B7A0659666 /* Debrix Dictate.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -183,9 +183,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		D3B57ED74F7EAC1247630833 /* Local Dictation */ = {
+		D3B57ED74F7EAC1247630833 /* Debrix Dictate */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 0B00D0EBF94C33486B381518 /* Build configuration list for PBXNativeTarget "Local Dictation" */;
+			buildConfigurationList = 0B00D0EBF94C33486B381518 /* Build configuration list for PBXNativeTarget "Debrix Dictate" */;
 			buildPhases = (
 				456941BEF62807F58EB4AFCF /* Build TinyASR */,
 				7CAD39C7F3C0CDA687B7DC65 /* Sources */,
@@ -197,9 +197,9 @@
 			);
 			dependencies = (
 			);
-			name = "Local Dictation";
-			productName = "Local Dictation";
-			productReference = DFD0A5633305F8B7A0659666 /* Local Dictation.app */;
+			name = "Debrix Dictate";
+			productName = "Debrix Dictate";
+			productReference = DFD0A5633305F8B7A0659666 /* Debrix Dictate.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -226,7 +226,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				D3B57ED74F7EAC1247630833 /* Local Dictation */,
+				D3B57ED74F7EAC1247630833 /* Debrix Dictate */,
 			);
 		};
 /* End PBXProject section */
@@ -514,7 +514,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0B00D0EBF94C33486B381518 /* Build configuration list for PBXNativeTarget "Local Dictation" */ = {
+		0B00D0EBF94C33486B381518 /* Build configuration list for PBXNativeTarget "Debrix Dictate" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6BF4EB76C17C5BB213C82D62 /* Release */,

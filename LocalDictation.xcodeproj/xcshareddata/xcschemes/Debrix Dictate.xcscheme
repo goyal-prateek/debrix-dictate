@@ -15,8 +15,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "D3B57ED74F7EAC1247630833"
-               BuildableName = "Local Dictation.app"
-               BlueprintName = "Local Dictation"
+               BuildableName = "Debrix Dictate.app"
+               BlueprintName = "Debrix Dictate"
                ReferencedContainer = "container:LocalDictation.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -31,8 +31,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D3B57ED74F7EAC1247630833"
-            BuildableName = "Local Dictation.app"
-            BlueprintName = "Local Dictation"
+            BuildableName = "Debrix Dictate.app"
+            BlueprintName = "Debrix Dictate"
             ReferencedContainer = "container:LocalDictation.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
@@ -54,8 +54,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D3B57ED74F7EAC1247630833"
-            BuildableName = "Local Dictation.app"
-            BlueprintName = "Local Dictation"
+            BuildableName = "Debrix Dictate.app"
+            BlueprintName = "Debrix Dictate"
             ReferencedContainer = "container:LocalDictation.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -71,8 +71,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D3B57ED74F7EAC1247630833"
-            BuildableName = "Local Dictation.app"
-            BlueprintName = "Local Dictation"
+            BuildableName = "Debrix Dictate.app"
+            BlueprintName = "Debrix Dictate"
             ReferencedContainer = "container:LocalDictation.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

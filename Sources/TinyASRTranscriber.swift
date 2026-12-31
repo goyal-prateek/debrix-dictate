@@ -92,7 +92,7 @@ enum TinyASRError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .modelUnavailable: "TinyASR could not load its bundled models. Reinstall Local Dictation."
+        case .modelUnavailable: "TinyASR could not load its bundled models. Reinstall Debrix Dictate."
         case .invalidLanguage(let language): "TinyASR could not start transcription for \(language)."
         }
     }
