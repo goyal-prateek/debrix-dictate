@@ -1,0 +1,15 @@
+/.build/
+/DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+*.app
+*.log
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.pfx
+*.pem
+.env
+*.gguf
+/Tests/*.pcm

@@ -1,0 +1,538 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		61D8F98D8B664C13BC0F3C01 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 61D8F98D8B664C13BC0F3C04 /* LICENSE */; };
+		61D8F98D8B664C13BC0F3C02 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = 61D8F98D8B664C13BC0F3C05 /* NOTICE */; };
+		61D8F98D8B664C13BC0F3C03 /* llama.cpp notices in Resources */ = {isa = PBXBuildFile; fileRef = 61D8F98D8B664C13BC0F3C06 /* llama.cpp notices */; };
+		9385E1A7202E4644AC60DB12 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 9385E1A7202E4644AC60DB11 /* AppIcon.icns */; };
+		01E2F84C991A47CBA776BB57 /* SessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39734529D61DEA0795423BF2 /* SessionController.swift */; };
+		04C37A029A064D00D919C92D /* Qwen-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 964B6981FF927F9A11DDAACF /* Qwen-LICENSE.txt */; };
+		0837C1FCFB775F991615EFD3 /* TinyASR-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 59C64996A354A84BEA8CD5F4 /* TinyASR-LICENSE.txt */; };
+		1C3F9BA007C216D989BE62FE /* MacTextOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = F83B671A7EB545B31902888D /* MacTextOutput.swift */; };
+		2A50BD795ECA470F9D5F5F01 /* LanguagePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A50BD795ECA470F9D5F5F04 /* LanguagePacks.swift */; };
+		2A50BD795ECA470F9D5F5F02 /* LanguagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A50BD795ECA470F9D5F5F05 /* LanguagePicker.swift */; };
+		2A50BD795ECA470F9D5F5F03 /* TinyASRLanguages.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A50BD795ECA470F9D5F5F06 /* TinyASRLanguages.json */; };
+		2A50BD795ECA470F9D5F5F07 /* LanguageTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A50BD795ECA470F9D5F5F09 /* LanguageTranscriber.swift */; };
+		2A50BD795ECA470F9D5F5F08 /* tinylid.bin in Resources */ = {isa = PBXBuildFile; fileRef = 2A50BD795ECA470F9D5F5F10 /* tinylid.bin */; };
+		51B2B6FB0B6EA3276132338E /* llama-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = E189E9290626F134D4B3819C /* llama-LICENSE.txt */; };
+		5D75A7A892CEC2E627DFB5CB /* llama.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7857A06A4E6BBCA10C87AACE /* llama.framework */; };
+		5FDB26D074AA8B9F55D656C2 /* DictationHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7850E520300CAED1734BD5CD /* DictationHUD.swift */; };
+		72E2A17B1B9DED16DCC55A24 /* MacHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88AC6265322EEC14DF19537 /* MacHotKey.swift */; };
+		74577A0708D943348436835A /* MacHoldShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63F6442CD5614FFDA86F70AB /* MacHoldShortcut.swift */; };
+		96F532231259B802DDAB8B62 /* en-ru-uk.tzf in Resources */ = {isa = PBXBuildFile; fileRef = ACB9D73C94A73942498F851F /* en-ru-uk.tzf */; };
+		9DD9FA2DDD776E714CFF2BF7 /* Model-Notices.txt in Resources */ = {isa = PBXBuildFile; fileRef = 635BE1AF53317D768CAB867D /* Model-Notices.txt */; };
+		9F84D2D3A5B2D65CFE8554EE /* MacAudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 052E07418B9D57687042E69F /* MacAudioCapture.swift */; };
+		ABA724C7DCF5EB04ADAB1563 /* silero_vad.onnx in Resources */ = {isa = PBXBuildFile; fileRef = F60D37B2CF4012C9C9B2E4F6 /* silero_vad.onnx */; };
+		ABD455DB123A411F93CE7A4C /* QwenRewriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4028BD031822AC83940B489 /* QwenRewriter.swift */; };
+		B73D9B9E37CB78F4EC2A2659 /* Contracts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87DE1421825E4A29FF1104E8 /* Contracts.swift */; };
+		C3F1C9F992D6502BC6F36575 /* LocalDictationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3898F7B5BB09CBE06F44F534 /* LocalDictationApp.swift */; };
+		C7033E09E0FCE4EF6FE72EED /* llama.framework in Embed Local Cleanup Runtime */ = {isa = PBXBuildFile; fileRef = 7857A06A4E6BBCA10C87AACE /* llama.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		CCF6D375A56960C39959DD62 /* TinyASRTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61C1AF64FF2B9679A8B18E70 /* TinyASRTranscriber.swift */; };
+		D4A2825823472AEBBAF8C3D7 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 68959BB3C23FE501E5001477 /* Cocoa.framework */; };
+		E17B6EE89704407A51E33FE9 /* Silero-VAD-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = FC6E089B8D22E93971A6CE20 /* Silero-VAD-LICENSE.txt */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BDA03F66EEA5CC1B7972DB98 /* Embed Local Cleanup Runtime */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				C7033E09E0FCE4EF6FE72EED /* llama.framework in Embed Local Cleanup Runtime */,
+			);
+			name = "Embed Local Cleanup Runtime";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		61D8F98D8B664C13BC0F3C04 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = SOURCE_ROOT; };
+		61D8F98D8B664C13BC0F3C05 /* NOTICE */ = {isa = PBXFileReference; lastKnownFileType = text; path = NOTICE; sourceTree = SOURCE_ROOT; };
+		61D8F98D8B664C13BC0F3C06 /* llama.cpp notices */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "llama.cpp notices"; path = Vendor/Llama/licenses; sourceTree = SOURCE_ROOT; };
+		9385E1A7202E4644AC60DB11 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		052E07418B9D57687042E69F /* MacAudioCapture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacAudioCapture.swift; sourceTree = "<group>"; };
+		26294D02DA4B479C88694831 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2A50BD795ECA470F9D5F5F04 /* LanguagePacks.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LanguagePacks.swift; sourceTree = "<group>"; };
+		2A50BD795ECA470F9D5F5F05 /* LanguagePicker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LanguagePicker.swift; sourceTree = "<group>"; };
+		2A50BD795ECA470F9D5F5F06 /* TinyASRLanguages.json */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json; path = TinyASRLanguages.json; sourceTree = "<group>"; };
+		2A50BD795ECA470F9D5F5F09 /* LanguageTranscriber.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LanguageTranscriber.swift; sourceTree = "<group>"; };
+		2A50BD795ECA470F9D5F5F10 /* tinylid.bin */ = {isa = PBXFileReference; includeInIndex = 1; name = tinylid.bin; path = Models/tinylid.bin; sourceTree = "<group>"; };
+		2A50BD795ECA470F9D5F5F11 /* TinyASRBridge.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = TinyASRBridge.h; sourceTree = "<group>"; };
+		3898F7B5BB09CBE06F44F534 /* LocalDictationApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LocalDictationApp.swift; sourceTree = "<group>"; };
+		39734529D61DEA0795423BF2 /* SessionController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SessionController.swift; sourceTree = "<group>"; };
+		59C64996A354A84BEA8CD5F4 /* TinyASR-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "TinyASR-LICENSE.txt"; sourceTree = "<group>"; };
+		61C1AF64FF2B9679A8B18E70 /* TinyASRTranscriber.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TinyASRTranscriber.swift; sourceTree = "<group>"; };
+		635BE1AF53317D768CAB867D /* Model-Notices.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "Model-Notices.txt"; sourceTree = "<group>"; };
+		68959BB3C23FE501E5001477 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		7850E520300CAED1734BD5CD /* DictationHUD.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DictationHUD.swift; sourceTree = "<group>"; };
+		7857A06A4E6BBCA10C87AACE /* llama.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = llama.framework; path = Vendor/Llama/llama.framework; sourceTree = SOURCE_ROOT; };
+		87DE1421825E4A29FF1104E8 /* Contracts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Contracts.swift; sourceTree = "<group>"; };
+		964B6981FF927F9A11DDAACF /* Qwen-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "Qwen-LICENSE.txt"; sourceTree = "<group>"; };
+		A24CBC51C4A67DEC86EA1BB0 /* LocalDictation.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = LocalDictation.entitlements; sourceTree = "<group>"; };
+		ACB9D73C94A73942498F851F /* en-ru-uk.tzf */ = {isa = PBXFileReference; includeInIndex = 1; name = "en-ru-uk.tzf"; path = "Models/en-ru-uk.tzf"; sourceTree = "<group>"; };
+		DFD0A5633305F8B7A0659666 /* Local Dictation.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Local Dictation.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E189E9290626F134D4B3819C /* llama-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "llama-LICENSE.txt"; sourceTree = "<group>"; };
+		E88AC6265322EEC14DF19537 /* MacHotKey.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacHotKey.swift; sourceTree = "<group>"; };
+		63F6442CD5614FFDA86F70AB /* MacHoldShortcut.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacHoldShortcut.swift; sourceTree = "<group>"; };
+		F4028BD031822AC83940B489 /* QwenRewriter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QwenRewriter.swift; sourceTree = "<group>"; };
+		F60D37B2CF4012C9C9B2E4F6 /* silero_vad.onnx */ = {isa = PBXFileReference; includeInIndex = 1; name = silero_vad.onnx; path = Models/silero_vad.onnx; sourceTree = "<group>"; };
+		F83B671A7EB545B31902888D /* MacTextOutput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacTextOutput.swift; sourceTree = "<group>"; };
+		FC6E089B8D22E93971A6CE20 /* Silero-VAD-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "Silero-VAD-LICENSE.txt"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F2743A1101988134E5D85231 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4A2825823472AEBBAF8C3D7 /* Cocoa.framework in Frameworks */,
+				5D75A7A892CEC2E627DFB5CB /* llama.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2AA9756B2023689C00494EEC /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				87DE1421825E4A29FF1104E8 /* Contracts.swift */,
+				2A50BD795ECA470F9D5F5F04 /* LanguagePacks.swift */,
+				2A50BD795ECA470F9D5F5F05 /* LanguagePicker.swift */,
+				2A50BD795ECA470F9D5F5F09 /* LanguageTranscriber.swift */,
+				2A50BD795ECA470F9D5F5F11 /* TinyASRBridge.h */,
+				3898F7B5BB09CBE06F44F534 /* LocalDictationApp.swift */,
+				052E07418B9D57687042E69F /* MacAudioCapture.swift */,
+				E88AC6265322EEC14DF19537 /* MacHotKey.swift */,
+				63F6442CD5614FFDA86F70AB /* MacHoldShortcut.swift */,
+				F83B671A7EB545B31902888D /* MacTextOutput.swift */,
+				39734529D61DEA0795423BF2 /* SessionController.swift */,
+				61C1AF64FF2B9679A8B18E70 /* TinyASRTranscriber.swift */,
+				F4028BD031822AC83940B489 /* QwenRewriter.swift */,
+				7850E520300CAED1734BD5CD /* DictationHUD.swift */,
+			);
+			name = Sources;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		6A05C9F08B0B80E1D4B5FA7E /* OS X */ = {
+			isa = PBXGroup;
+			children = (
+				68959BB3C23FE501E5001477 /* Cocoa.framework */,
+			);
+			name = "OS X";
+			sourceTree = "<group>";
+		};
+		806A42DD9BAB1049665A5902 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DFD0A5633305F8B7A0659666 /* Local Dictation.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8E5DF82371B81FCC2AC60270 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				6A05C9F08B0B80E1D4B5FA7E /* OS X */,
+				7857A06A4E6BBCA10C87AACE /* llama.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C87E4C4D6FCDB972B1ABB030 = {
+			isa = PBXGroup;
+			children = (
+				806A42DD9BAB1049665A5902 /* Products */,
+				8E5DF82371B81FCC2AC60270 /* Frameworks */,
+				2AA9756B2023689C00494EEC /* Sources */,
+				FB654FCEFEF391F57795DF00 /* Resources */,
+			);
+			sourceTree = "<group>";
+		};
+		FB654FCEFEF391F57795DF00 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				26294D02DA4B479C88694831 /* Info.plist */,
+				61D8F98D8B664C13BC0F3C04 /* LICENSE */,
+				61D8F98D8B664C13BC0F3C05 /* NOTICE */,
+				61D8F98D8B664C13BC0F3C06 /* llama.cpp notices */,
+				9385E1A7202E4644AC60DB11 /* AppIcon.icns */,
+				A24CBC51C4A67DEC86EA1BB0 /* LocalDictation.entitlements */,
+				ACB9D73C94A73942498F851F /* en-ru-uk.tzf */,
+				F60D37B2CF4012C9C9B2E4F6 /* silero_vad.onnx */,
+				635BE1AF53317D768CAB867D /* Model-Notices.txt */,
+				2A50BD795ECA470F9D5F5F06 /* TinyASRLanguages.json */,
+				2A50BD795ECA470F9D5F5F10 /* tinylid.bin */,
+				FC6E089B8D22E93971A6CE20 /* Silero-VAD-LICENSE.txt */,
+				59C64996A354A84BEA8CD5F4 /* TinyASR-LICENSE.txt */,
+				E189E9290626F134D4B3819C /* llama-LICENSE.txt */,
+				964B6981FF927F9A11DDAACF /* Qwen-LICENSE.txt */,
+			);
+			name = Resources;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D3B57ED74F7EAC1247630833 /* Local Dictation */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0B00D0EBF94C33486B381518 /* Build configuration list for PBXNativeTarget "Local Dictation" */;
+			buildPhases = (
+				456941BEF62807F58EB4AFCF /* Build TinyASR */,
+				7CAD39C7F3C0CDA687B7DC65 /* Sources */,
+				F2743A1101988134E5D85231 /* Frameworks */,
+				03265D1C481BE7F805D761E8 /* Resources */,
+				BDA03F66EEA5CC1B7972DB98 /* Embed Local Cleanup Runtime */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Local Dictation";
+			productName = "Local Dictation";
+			productReference = DFD0A5633305F8B7A0659666 /* Local Dictation.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6CCD620C70B6AF79669DAF18 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = F6FE127D956AE354B8B71B22 /* Build configuration list for PBXProject "LocalDictation" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C87E4C4D6FCDB972B1ABB030;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 100;
+			productRefGroup = 806A42DD9BAB1049665A5902 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D3B57ED74F7EAC1247630833 /* Local Dictation */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		03265D1C481BE7F805D761E8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				96F532231259B802DDAB8B62 /* en-ru-uk.tzf in Resources */,
+				61D8F98D8B664C13BC0F3C01 /* LICENSE in Resources */,
+				61D8F98D8B664C13BC0F3C02 /* NOTICE in Resources */,
+				61D8F98D8B664C13BC0F3C03 /* llama.cpp notices in Resources */,
+				9385E1A7202E4644AC60DB12 /* AppIcon.icns in Resources */,
+				2A50BD795ECA470F9D5F5F03 /* TinyASRLanguages.json in Resources */,
+				2A50BD795ECA470F9D5F5F08 /* tinylid.bin in Resources */,
+				ABA724C7DCF5EB04ADAB1563 /* silero_vad.onnx in Resources */,
+				9DD9FA2DDD776E714CFF2BF7 /* Model-Notices.txt in Resources */,
+				E17B6EE89704407A51E33FE9 /* Silero-VAD-LICENSE.txt in Resources */,
+				0837C1FCFB775F991615EFD3 /* TinyASR-LICENSE.txt in Resources */,
+				51B2B6FB0B6EA3276132338E /* llama-LICENSE.txt in Resources */,
+				04C37A029A064D00D919C92D /* Qwen-LICENSE.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		456941BEF62807F58EB4AFCF /* Build TinyASR */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(PROJECT_DIR)/Scripts/build-tinyasr.sh",
+				"$(PROJECT_DIR)/Vendor/TinyASR/Cargo.toml",
+				"$(PROJECT_DIR)/Vendor/TinyASR/Cargo.lock",
+				"$(PROJECT_DIR)/Vendor/TinyASR/include/tinyasr.h",
+				"$(PROJECT_DIR)/Vendor/TinyASR/include/tinylid.h",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/compat.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/context.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/fbank.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/ffi.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/file.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/kernels.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/lib.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/lid/ffi.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/lid/gemm.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/lid/mod.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/model.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/no_std_runtime.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/onnx.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/par.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/pool.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/session.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/text.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/tinypar.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/vad.rs",
+				"$(PROJECT_DIR)/Vendor/TinyASR/src/zapformer.rs",
+			);
+			name = "Build TinyASR";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_TEMP_DIR)/tinyasr/aarch64-apple-darwin/release/libtinyasr.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "/bin/bash \"$PROJECT_DIR/Scripts/build-tinyasr.sh\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7CAD39C7F3C0CDA687B7DC65 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B73D9B9E37CB78F4EC2A2659 /* Contracts.swift in Sources */,
+				2A50BD795ECA470F9D5F5F01 /* LanguagePacks.swift in Sources */,
+				2A50BD795ECA470F9D5F5F02 /* LanguagePicker.swift in Sources */,
+				2A50BD795ECA470F9D5F5F07 /* LanguageTranscriber.swift in Sources */,
+				C3F1C9F992D6502BC6F36575 /* LocalDictationApp.swift in Sources */,
+				9F84D2D3A5B2D65CFE8554EE /* MacAudioCapture.swift in Sources */,
+				72E2A17B1B9DED16DCC55A24 /* MacHotKey.swift in Sources */,
+				74577A0708D943348436835A /* MacHoldShortcut.swift in Sources */,
+				1C3F9BA007C216D989BE62FE /* MacTextOutput.swift in Sources */,
+				01E2F84C991A47CBA776BB57 /* SessionController.swift in Sources */,
+				CCF6D375A56960C39959DD62 /* TinyASRTranscriber.swift in Sources */,
+				ABD455DB123A411F93CE7A4C /* QwenRewriter.swift in Sources */,
+				5FDB26D074AA8B9F55D656C2 /* DictationHUD.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3923D1909BE9A42E07483BF6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		43CBB9BB2CE826B189FAC41D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		6BF4EB76C17C5BB213C82D62 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Resources/LocalDictation.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"$(PROJECT_DIR)/Vendor/Llama\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"$(TARGET_TEMP_DIR)/tinyasr/aarch64-apple-darwin/release\"",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ltinyasr",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.dictation.macos;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = Sources/TinyASRBridge.h;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		C67260F5204CA9E8B9F4A247 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Resources/LocalDictation.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"$(PROJECT_DIR)/Vendor/Llama\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"$(TARGET_TEMP_DIR)/tinyasr/aarch64-apple-darwin/release\"",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ltinyasr",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.dictation.macos;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = Sources/TinyASRBridge.h;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0B00D0EBF94C33486B381518 /* Build configuration list for PBXNativeTarget "Local Dictation" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6BF4EB76C17C5BB213C82D62 /* Release */,
+				C67260F5204CA9E8B9F4A247 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F6FE127D956AE354B8B71B22 /* Build configuration list for PBXProject "LocalDictation" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3923D1909BE9A42E07483BF6 /* Debug */,
+				43CBB9BB2CE826B189FAC41D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6CCD620C70B6AF79669DAF18 /* Project object */;
+}

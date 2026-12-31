@@ -1,0 +1,13 @@
+Local Dictation
+Copyright 2026 Local Dictation contributors
+
+The Local Dictation application is licensed under Apache License 2.0.
+
+This distribution includes TinyASR source and Telegram Messenger TinyASR and
+TinyLID models under Apache License 2.0, the MIT-licensed Silero VAD model,
+and the MIT-licensed llama.cpp framework. The optional Qwen2.5 1.5B Instruct
+GGUF is also available upstream under Apache License 2.0.
+
+Upstream versions, project credits, model digests, and license locations are
+listed in Resources/Model-Notices.txt. Original license texts are in Resources,
+Vendor/TinyASR, and Vendor/Llama/licenses.
