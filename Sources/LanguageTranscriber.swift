@@ -27,18 +27,24 @@ actor LanguageTranscriber: Transcriber {
 
     func transcribe(_ samples: [Float], language: String) async throws -> Transcription {
         try Task.checkCancellation()
-        var code = language
-        if language == LanguageCatalog.automatic {
-            if let detected = try languageDetector().detect(samples) {
-                guard let supported = catalog.recognitionCode(for: detected) else {
-                    throw RecognitionError.unsupported(catalog.name(for: detected))
-                }
-                code = supported
-            } else {
-                code = catalog.packs(for: lastLanguage).contains(where: files.isInstalled) ? lastLanguage : "en"
-            }
+        guard language == LanguageCatalog.automatic else {
+            return try await recognize(samples, as: language)
         }
-        try Task.checkCancellation()
+
+        let installed = Set(catalog.packs.filter(files.isInstalled).flatMap(\.codes))
+        let available = installed.contains(lastLanguage) ? lastLanguage : "en"
+        // The Hindi / Hinglish pack handles both Hindi and English in the same take.
+        let fallback = installed.contains("hi") && (available == "en" || available == "hi") ? "hi" : available
+        let detected = try languageDetector().detect(samples).flatMap { catalog.recognitionCode(for: $0) }
+        let code = detected.flatMap { installed.contains($0) ? $0 : nil } ?? fallback
+        let transcription = try await recognize(samples, as: code)
+        if transcription.text.isEmpty, code != fallback {
+            return try await recognize(samples, as: fallback)
+        }
+        return transcription
+    }
+
+    private func recognize(_ samples: [Float], as code: String) async throws -> Transcription {
         let transcription = try await recognizer(for: code).transcribe(samples, language: code)
         if !transcription.text.isEmpty, lastLanguage != code {
             lastLanguage = code
@@ -122,13 +128,12 @@ actor LanguageTranscriber: Transcriber {
 
     enum RecognitionError: LocalizedError {
         case detectorUnavailable
-        case missingPack(String), unsupported(String)
+        case missingPack(String)
 
         var errorDescription: String? {
             switch self {
             case .detectorUnavailable: "Auto Detect is unavailable. Choose a language manually."
             case .missingPack(let name): "\(name) needs a download in Dictation Language."
-            case .unsupported(let name): "No dictation pack is available for \(name)."
             }
         }
     }

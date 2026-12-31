@@ -212,12 +212,37 @@ struct SelfCheck {
         precondition(detectedEnglish.language == "en" && detectedEnglish.text.lowercased().contains("updated report"))
         let hindi = try loadSpeech("auto-hindi.pcm", from: fixtures)
         do {
-            _ = try await detector.transcribe(hindi, language: LanguageCatalog.automatic)
-            preconditionFailure("Auto Detect used the wrong pack for Hindi.")
+            _ = try await detector.transcribe(hindi, language: "hi")
+            preconditionFailure("An explicit selection must still require its pack.")
         } catch LanguageTranscriber.RecognitionError.missingPack(let name) {
             precondition(name == "Hindi / Hinglish")
         }
-        print("Auto Detect handled unclear short speech and silence offline, and requested the missing Hindi pack.")
+
+        // TinyLID classified this English excerpt as Burmese before Auto Detect filtered installed packs.
+        let misidentifiedEnglish = Array(english.dropFirst(33_600).prefix(12_800))
+        let sequenceAudio = FakeAudio(samples: english)
+        let sequenceOutput = FakeOutput()
+        let sequenceFeedback = FakeFeedback()
+        let sequenceController = SessionController(
+            audio: sequenceAudio, transcriber: detector, language: LanguageCatalog.automatic,
+            output: sequenceOutput, feedback: sequenceFeedback
+        )
+        sequenceController.toggle()
+        await check { sequenceFeedback.status.phase == .recording }
+        sequenceController.toggle()
+        await check { sequenceFeedback.status.phase == .idle }
+        sequenceController.beginHold()
+        await check { sequenceFeedback.status.phase == .recording }
+        sequenceController.endHold()
+        await check { sequenceFeedback.status.phase == .idle }
+        sequenceAudio.samples = misidentifiedEnglish
+        sequenceController.beginHold()
+        await check { sequenceFeedback.status.phase == .recording }
+        sequenceController.endHold()
+        await check { sequenceFeedback.status.phase == .idle }
+        precondition(sequenceOutput.delivered.count == 3)
+        precondition(sequenceOutput.delivered.last?.lowercased().contains("after the meeting") == true)
+        print("Auto Detect delivered toggle, hold, hold offline even when the third take matched an uninstalled language.")
     }
 
     private static func loadSpeech(_ name: String, from directory: URL) throws -> [Float] {

@@ -163,7 +163,7 @@ struct LanguagePicker: View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Auto Detect").font(.headline)
-                Text("One language per take. Requires its pack.")
+                Text("Uses installed languages.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
