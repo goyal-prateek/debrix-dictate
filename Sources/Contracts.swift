@@ -47,18 +47,16 @@ struct PassThroughRewriter: TranscriptRewriter {
     func rewrite(_ transcript: String) async throws -> TranscriptRewrite { .text(transcript) }
 }
 
-@MainActor
-protocol DictationDestination {}
-
 enum OutputResult {
     case pasteRequested
-    case copyAvailable
+    case copied
+    case awaitingTextField
 }
 
 @MainActor
 protocol TextOutput {
-    func currentDestination() -> (any DictationDestination)?
-    func deliver(_ text: String, to destination: (any DictationDestination)?) throws -> OutputResult
+    func deliver(_ text: String, onDeferredPaste: @escaping @MainActor (Bool) -> Void) throws -> OutputResult
+    func cancelPendingPaste()
     func copy(_ text: String) throws
 }
 

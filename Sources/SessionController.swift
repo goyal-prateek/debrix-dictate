@@ -9,7 +9,6 @@ final class SessionController {
 
     private struct Session {
         let id = UUID()
-        let destination: (any DictationDestination)?
         let rewriter: (any TranscriptRewriter)?
         let recognition: Recognition
         let held: Bool
@@ -90,9 +89,8 @@ final class SessionController {
 
     private func start(held: Bool) {
         guard case .idle = state else { return }
-        let session = Session(
-            destination: output.currentDestination(), rewriter: rewriter, recognition: recognition, held: held
-        )
+        output.cancelPendingPaste()
+        let session = Session(rewriter: rewriter, recognition: recognition, held: held)
         result = nil
         lastMeterSample = 0
         state = .preparing(session)
@@ -124,7 +122,9 @@ final class SessionController {
 
     func cancel() {
         switch state {
-        case .idle: return
+        case .idle:
+            output.cancelPendingPaste()
+            return
         case .preparing, .recording, .processing: break
         }
         audio.cancel()
@@ -134,6 +134,7 @@ final class SessionController {
 
     func copyResult() {
         guard let result, case .idle = state else { return }
+        output.cancelPendingPaste()
         do {
             try output.copy(result)
             show(.idle, "Copied")
@@ -201,9 +202,13 @@ final class SessionController {
                 let text = cleaned ?? raw
                 let cleanupFailed = rewriter != nil && cleaned == nil
                 result = text
-                switch try output.deliver(text, to: session.destination) {
-                case .pasteRequested: finish(cleanupFailed ? "Paste requested (raw transcript)" : "Paste requested")
-                case .copyAvailable: finish(cleanupFailed ? "Raw transcript ready" : "Transcript ready")
+                let pasteMessage = cleanupFailed ? "Paste requested (raw transcript)" : "Paste requested"
+                switch try output.deliver(text, onDeferredPaste: { [weak self] pasted in
+                    self?.show(.idle, pasted ? pasteMessage : "Transcript ready")
+                }) {
+                case .pasteRequested: finish(pasteMessage)
+                case .copied: finish("Copied to clipboard")
+                case .awaitingTextField: finish("Copied. Click a text field to paste.")
                 }
             } catch {
                 guard isProcessing(id) else { return }

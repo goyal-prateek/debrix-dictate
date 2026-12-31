@@ -3,8 +3,8 @@ import ApplicationServices
 import Carbon
 
 @MainActor
-struct MacTextOutput: TextOutput {
-    private struct Destination: DictationDestination {
+final class MacTextOutput: TextOutput {
+    private struct Destination {
         let pid: pid_t
         let field: AXUIElement
         let window: AXUIElement?
@@ -12,45 +12,151 @@ struct MacTextOutput: TextOutput {
         let role: String
     }
 
-    func currentDestination() -> (any DictationDestination)? {
-        focusedDestination()
+    private enum PasteAttempt {
+        case requested, focusChanged, copied
     }
 
-    func deliver(_ transcript: String, to destination: (any DictationDestination)?) throws -> OutputResult {
-        guard let target = destination as? Destination, let current = matchingFocus(target) else {
-            return .copyAvailable
+    private struct PendingPaste {
+        let transcript: String
+        let clipboardChange: Int
+        let complete: @MainActor (Bool) -> Void
+    }
+
+    private var pending: PendingPaste?
+    private var inputMonitor: Any?
+    private var clickTask: Task<Void, Never>?
+    private var expiration: Task<Void, Never>?
+
+    func deliver(_ transcript: String, onDeferredPaste: @escaping @MainActor (Bool) -> Void) throws -> OutputResult {
+        cancelPendingPaste()
+        if let target = focusedDestination() {
+            switch try paste(transcript, into: target) {
+            case .requested: return .pasteRequested
+            case .copied: return .copied
+            case .focusChanged: break
+            }
         }
+        try copy(transcript)
+        guard AXIsProcessTrusted() else { return .copied }
+
+        let clipboardChange = NSPasteboard.general.changeCount
+        guard let monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseUp, .keyDown], handler: { [weak self] event in
+            MainActor.assumeIsolated { self?.handleInput(event) }
+        }) else { return .copied }
+
+        inputMonitor = monitor
+        pending = PendingPaste(transcript: transcript, clipboardChange: clipboardChange, complete: onDeferredPaste)
+        expiration = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(30))
+            guard !Task.isCancelled else { return }
+            self?.finishPendingPaste(pasted: false)
+        }
+        return .awaitingTextField
+    }
+
+    func cancelPendingPaste() {
+        if let inputMonitor { NSEvent.removeMonitor(inputMonitor) }
+        inputMonitor = nil
+        pending = nil
+        clickTask?.cancel()
+        clickTask = nil
+        expiration?.cancel()
+        expiration = nil
+    }
+
+    isolated deinit { cancelPendingPaste() }
+
+    private func finishPendingPaste(pasted: Bool) {
+        let complete = pending?.complete
+        cancelPendingPaste()
+        complete?(pasted)
+    }
+
+    private func handleInput(_ event: NSEvent) {
+        guard let pending else { return }
+        if NSPasteboard.general.changeCount != pending.clipboardChange
+            || (event.type == .keyDown && event.keyCode == UInt16(kVK_ANSI_V) && event.modifierFlags.contains(.command)) {
+            finishPendingPaste(pasted: false)
+            return
+        }
+        guard event.type == .leftMouseUp, event.modifierFlags.intersection([.command, .control]).isEmpty else { return }
+        let location = NSEvent.mouseLocation
+        let point = event.cgEvent?.location
+            ?? CGPoint(x: location.x, y: CGDisplayBounds(CGMainDisplayID()).height - location.y)
+
+        clickTask?.cancel()
+        clickTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled else { return }
+            self?.pasteAfterClick(at: point)
+        }
+    }
+
+    private func pasteAfterClick(at point: CGPoint) {
+        guard let pending else { return }
+        guard NSPasteboard.general.changeCount == pending.clipboardChange else {
+            finishPendingPaste(pasted: false)
+            return
+        }
+        guard let target = focusedDestination(), clicked(point, in: target),
+              NSPasteboard.general.changeCount == pending.clipboardChange
+        else { return }
+
+        let result = try? paste(pending.transcript, into: target)
+        finishPendingPaste(pasted: result == .requested)
+    }
+
+    private func clicked(_ point: CGPoint, in target: Destination) -> Bool {
+        let system = AXUIElementCreateSystemWide()
+        var hit: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success
+        else { return false }
+
+        for _ in 0..<16 {
+            guard let candidate = hit else { break }
+            if CFEqual(candidate, target.field) { return true }
+            hit = element(kAXParentAttribute, of: candidate)
+        }
+        return false
+    }
+
+    private func paste(_ transcript: String, into target: Destination) throws -> PasteAttempt {
+        guard let current = matchingFocus(target) else { return .focusChanged }
         let text = Self.separate(transcript, after: lastCharacterAtEndCaret(of: current.field))
         try copy(text)
+        let clipboardChange = NSPasteboard.general.changeCount
 
         if let item = pasteMenuItem(for: target.pid) {
-            guard matchingFocus(target) != nil else { return .copyAvailable }
+            guard matchingFocus(target) != nil else { return .focusChanged }
+            guard NSPasteboard.general.changeCount == clipboardChange else { return .copied }
             let result = AXUIElementPerformAction(item, kAXPressAction as CFString)
-            if result == .success { return .pasteRequested }
-            if result == .cannotComplete { return .copyAvailable }
+            if result == .success { return .requested }
+            if result == .cannotComplete { return .copied }
         }
 
-        guard let field = matchingFocus(target)?.field else { return .copyAvailable }
+        guard let field = matchingFocus(target)?.field else { return .focusChanged }
+        guard NSPasteboard.general.changeCount == clipboardChange else { return .copied }
         var settable = DarwinBoolean(false)
         let selectedText = kAXSelectedTextAttribute as CFString
         if AXUIElementIsAttributeSettable(field, selectedText, &settable) == .success, settable.boolValue {
             let result = AXUIElementSetAttributeValue(field, selectedText, text as CFString)
-            if result == .success { return .pasteRequested }
-            if result == .cannotComplete { return .copyAvailable }
+            if result == .success { return .requested }
+            if result == .cannotComplete { return .copied }
         }
 
         guard CGPreflightPostEventAccess(),
               let source = CGEventSource(stateID: .combinedSessionState),
               let down = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: true),
-              let up = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: false),
-              matchingFocus(target) != nil
-        else { return .copyAvailable }
+              let up = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: false)
+        else { return .copied }
+        guard matchingFocus(target) != nil else { return .focusChanged }
+        guard NSPasteboard.general.changeCount == clipboardChange else { return .copied }
 
         down.flags = .maskCommand
         up.flags = .maskCommand
         down.post(tap: .cghidEventTap)
         up.post(tap: .cghidEventTap)
-        return .pasteRequested
+        return .requested
     }
 
     func copy(_ text: String) throws {
@@ -147,7 +253,9 @@ struct MacTextOutput: TextOutput {
         }
         AXUIElementSetMessagingTimeout(field, 0.1)
         guard let role = attribute(kAXRoleAttribute, of: field) as? String,
-              (attribute(kAXSubroleAttribute, of: field) as? String) != kAXSecureTextFieldSubrole
+              (attribute(kAXSubroleAttribute, of: field) as? String) != kAXSecureTextFieldSubrole,
+              (attribute(kAXEnabledAttribute, of: field) as? Bool) != false,
+              (attribute("AXEditable", of: field) as? Bool) != false
         else { return nil }
 
         var editable = DarwinBoolean(false)
@@ -155,7 +263,7 @@ struct MacTextOutput: TextOutput {
         let textRoles = [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole]
         guard textRoles.contains(role) || (canSetText == .success && editable.boolValue) else { return nil }
         let identifier = [kAXIdentifierAttribute, "AXDOMIdentifier"].lazy
-            .compactMap { attribute($0, of: field) as? String }
+            .compactMap { self.attribute($0, of: field) as? String }
             .first { !$0.isEmpty }
         let window = element(kAXFocusedWindowAttribute, of: application)
         return Destination(pid: pid, field: field, window: window, identifier: identifier, role: role)

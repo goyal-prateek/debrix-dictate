@@ -125,16 +125,20 @@ final class MacHoldShortcut {
     private var handler: ((HoldShortcutEvent) -> Void)?
     private var installation = 0
 
+    var isListening: Bool {
+        !taps.isEmpty && taps.allSatisfy { CFMachPortIsValid($0.port) && CGEvent.tapIsEnabled(tap: $0.port) }
+    }
+
     func install(_ shortcut: HoldShortcut, handler: @escaping (HoldShortcutEvent) -> Void) -> Bool {
         uninstall()
         let allEvents: Set<CGEventType> = [.keyDown, .keyUp, .flagsChanged]
         let filtered = shortcut.filteredEventTypes
         let observed = allEvents.subtracting(filtered)
         // A passive tap lets typing proceed even while the main thread is busy.
-        guard addTap(for: observed, options: .listenOnly),
-              addTap(for: filtered, options: .defaultTap) else {
+        if !addTap(for: observed, options: .listenOnly) || !addTap(for: filtered, options: .defaultTap) {
             uninstall()
-            return false
+            // Modifier-only shortcuts can still be detected without suppressing keys.
+            guard filtered == [.flagsChanged], addTap(for: allEvents, options: .listenOnly) else { return false }
         }
         self.handler = handler
         state = HoldShortcutState(shortcut: shortcut)
@@ -142,6 +146,10 @@ final class MacHoldShortcut {
         for tap in taps {
             CFRunLoopAddSource(CFRunLoopGetMain(), tap.source, .commonModes)
             CGEvent.tapEnable(tap: tap.port, enable: true)
+        }
+        guard isListening else {
+            uninstall()
+            return false
         }
         return true
     }

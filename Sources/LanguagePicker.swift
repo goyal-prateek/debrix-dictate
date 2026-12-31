@@ -32,8 +32,6 @@ final class LanguageSettings {
         if let saved = defaults.string(forKey: Self.preferenceKey), canSelect(saved) { selectedCode = saved }
     }
 
-    var cleanupAvailable: Bool { selectedCode == "en" || selectedCode == LanguageCatalog.automatic }
-
     var codes: [String] { Array(Set(catalog.packs.flatMap(\.codes))) }
 
     func pack(for code: String) -> LanguageCatalog.Pack? {

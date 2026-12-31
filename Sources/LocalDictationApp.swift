@@ -3,8 +3,8 @@ import ApplicationServices
 import AVFoundation
 import Observation
 import OSLog
+import ServiceManagement
 import SwiftUI
-import UniformTypeIdentifiers
 
 @main
 struct LocalDictationApp: App {
@@ -39,35 +39,6 @@ private final class MenuFeedback: SessionFeedback {
     func show(_ status: DictationStatus) {
         self.status = status
         hud.show(status)
-    }
-}
-
-@MainActor
-@Observable
-private final class CleanupSettings {
-    private static let modeKey = "QwenMode"
-    private static let modelKey = "QwenModelPath"
-    private(set) var mode: QwenRewriter.Mode?
-    private(set) var modelURL = UserDefaults.standard.string(forKey: modelKey).map { URL(fileURLWithPath: $0) }
-    var status: String?
-
-    init() {
-        let defaults = UserDefaults.standard
-        if let setting = defaults.string(forKey: Self.modeKey) {
-            mode = QwenRewriter.Mode(rawValue: setting)
-        } else if defaults.bool(forKey: "QwenCleanupEnabled") {
-            mode = .cleanup
-        }
-    }
-
-    func setMode(_ mode: QwenRewriter.Mode?) {
-        self.mode = mode
-        UserDefaults.standard.set(mode?.rawValue ?? "off", forKey: Self.modeKey)
-    }
-
-    func selectModel(_ url: URL) {
-        modelURL = url
-        UserDefaults.standard.set(url.path, forKey: Self.modelKey)
     }
 }
 
@@ -141,15 +112,15 @@ private final class DictationAccess {
 private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     private static let logger = Logger(subsystem: "local.dictation.macos", category: "Permissions")
     let feedback = MenuFeedback()
-    let cleanup = CleanupSettings()
     let hold = HoldSettings()
     let access = DictationAccess()
+    let login = LoginStartup()
+    let updates = AppUpdates()
     let languages: LanguageSettings
     private let trigger: any Trigger = MacHotKey()
     private let holdTrigger = MacHoldShortcut()
     private let transcriber: LanguageTranscriber
     private var transcriberWarmup: Task<Void, Never>?
-    private var cleanupWarmup: Task<Void, Never>?
     private var languageWindow: NSWindowController?
     private var settingsWindow: NSWindowController?
     private var recordingShortcut = false
@@ -172,8 +143,9 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        applyCleanupSettings()
         refreshAccess()
+        login.refresh()
+        updates.schedule()
         Self.logger.notice("Hold listener installed: \(self.hold.isListening, privacy: .public), missing access: \(self.access.missing.map(\.rawValue).joined(separator: ", "), privacy: .public)")
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(activeAppChanged), name: NSWorkspace.didActivateApplicationNotification, object: nil
@@ -188,6 +160,7 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         refreshAccess()
+        login.refresh()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -242,6 +215,7 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     func refreshAccess() {
         let canListen = CGPreflightListenEventAccess()
         let canPaste = AXIsProcessTrusted() && CGPreflightPostEventAccess()
+        hold.isListening = holdTrigger.isListening
         if hold.enabled, !hold.isListening, !recordingShortcut {
             hold.isListening = holdTrigger.install(hold.shortcut) { [weak self] event in
                 switch event {
@@ -264,13 +238,13 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
         refreshAccess()
         if settingsWindow == nil {
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 490, height: 395),
+                contentRect: NSRect(x: 0, y: 0, width: 490, height: access.missing.isEmpty ? 330 : 455),
                 styleMask: [.titled, .closable, .resizable],
                 backing: .buffered,
                 defer: false
             )
             window.title = "Debrix Dictate Settings"
-            window.minSize = NSSize(width: 450, height: 330)
+            window.minSize = NSSize(width: 450, height: 270)
             window.isReleasedWhenClosed = false
             window.contentView = NSHostingView(rootView: DictationSettingsView(delegate: self))
             window.center()
@@ -279,11 +253,6 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
         NSApplication.shared.activate()
         settingsWindow?.showWindow(nil)
         settingsWindow?.window?.makeKeyAndOrderFront(nil)
-    }
-
-    func setCleanupMode(_ mode: QwenRewriter.Mode?) {
-        cleanup.setMode(mode)
-        applyCleanupSettings()
     }
 
     func chooseLanguage() {
@@ -313,11 +282,9 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func selectLanguage(_ code: String) {
-        let cleanupWasAvailable = languages.cleanupAvailable
         guard feedback.status.phase == .idle, languages.select(code) else { return }
         controller.setTranscriber(transcriber, language: code)
         warmTranscriber()
-        if cleanupWasAvailable != languages.cleanupAvailable { applyCleanupSettings() }
     }
 
     private func warmTranscriber() {
@@ -328,48 +295,10 @@ private final class DictationAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func chooseCleanupModel() {
-        let panel = NSOpenPanel()
-        panel.title = "Choose a local Qwen model"
-        panel.allowedContentTypes = [UTType(filenameExtension: "gguf") ?? .data]
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        NSApplication.shared.activate()
-        panel.begin { [weak self] response in
-            guard response == .OK, let url = panel.url, let self else { return }
-            cleanup.selectModel(url)
-            applyCleanupSettings()
-        }
-    }
-
-    private func applyCleanupSettings() {
-        cleanupWarmup?.cancel()
-        guard languages.cleanupAvailable, let mode = cleanup.mode, let modelURL = cleanup.modelURL else {
-            controller.setRewriter(nil)
-            cleanupWarmup = nil
-            cleanup.status = nil
-            return
-        }
-        let rewriter = QwenRewriter(modelURL: modelURL, mode: mode)
-        controller.setRewriter(rewriter)
-        cleanup.status = "Loading Qwen…"
-        cleanupWarmup = Task(priority: .utility) { [weak self] in
-            do {
-                try await rewriter.preload()
-                guard !Task.isCancelled else { return }
-                self?.cleanup.status = nil
-            } catch {
-                guard !Task.isCancelled else { return }
-                self?.cleanup.status = "Qwen unavailable. Using raw transcripts."
-            }
-        }
-    }
-
     func applicationWillTerminate(_ notification: Notification) {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         languages.cancelDownload()
         transcriberWarmup?.cancel()
-        cleanupWarmup?.cancel()
         trigger.uninstall()
         holdTrigger.uninstall()
         controller.cancel()
@@ -406,6 +335,9 @@ private struct DictationMenu: View {
         let setupNeeded = !delegate.access.missing.isEmpty || (delegate.hold.enabled && !delegate.hold.isListening)
         Button(setupNeeded ? "Finish Setup…" : "Settings…") { delegate.showSettings() }
             .keyboardShortcut(",", modifiers: .command)
+        if delegate.updates.available != nil {
+            Button("Update Available…") { delegate.showSettings() }
+        }
 
         Divider()
         Button("Quit Debrix Dictate") { NSApplication.shared.terminate(nil) }
@@ -439,50 +371,51 @@ private struct DictationSettingsView: View {
                 ))
                 .disabled(!idle)
                 if delegate.hold.enabled {
-                    LabeledContent("Hold shortcut") {
+                    LabeledContent {
                         Button("\(delegate.hold.shortcut.label)…") { delegate.chooseHoldShortcut() }
                             .accessibilityLabel("Change hold shortcut, currently \(delegate.hold.shortcut.label)")
                             .disabled(!idle)
-                    }
-                    if !delegate.hold.isListening {
-                        if delegate.access.missing.contains(.inputMonitoring) || delegate.access.missing.contains(.accessibility) {
-                            Text("Allow access above to use Hold to Dictate.")
-                                .foregroundStyle(.secondary)
-                        } else {
-                            LabeledContent("Hold shortcut is unavailable") {
-                                Button("Retry") { delegate.refreshAccess() }
-                            }
+                    } label: {
+                        Text("Hold shortcut")
+                        if !delegate.hold.isListening, delegate.access.missing.isEmpty {
+                            Text("Couldn’t start this shortcut. Try another key.")
                         }
                     }
                 }
                 LabeledContent("Start or stop dictation", value: "⌃⇧Space")
             }
 
-            Section("Local Text Cleanup") {
-                Picker("Mode", selection: Binding(
-                    get: { delegate.cleanup.mode },
-                    set: { delegate.setCleanupMode($0) }
-                )) {
-                    Text("Off").tag(nil as QwenRewriter.Mode?)
-                    Text("Cleanup").tag(Optional(QwenRewriter.Mode.cleanup))
-                    Text("Smart Dictation").tag(Optional(QwenRewriter.Mode.smart))
+            Section("General") {
+                Toggle("Open at Login", isOn: Binding(
+                    get: { delegate.login.enabled },
+                    set: { delegate.login.setEnabled($0) }
+                ))
+                if delegate.login.status == .requiresApproval {
+                    Button("Approve in Login Items…") { SMAppService.openSystemSettingsLoginItems() }
                 }
-                .disabled(!idle || !delegate.languages.cleanupAvailable || delegate.cleanup.modelURL == nil)
-                LabeledContent("Qwen model") {
-                    if let url = delegate.cleanup.modelURL {
-                        Text(url.lastPathComponent)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .foregroundStyle(.secondary)
+                if let error = delegate.login.error {
+                    Text(error).foregroundStyle(.secondary)
+                }
+                Toggle("Check for Updates Automatically", isOn: Binding(
+                    get: { delegate.updates.automaticallyChecks },
+                    set: { delegate.updates.setAutomatic($0) }
+                ))
+                LabeledContent {
+                    if delegate.updates.available != nil {
+                        Button(delegate.updates.canInstall ? "Install Update…" : "Install with Homebrew…") {
+                            delegate.updates.install { delegate.feedback.status.phase == .idle }
+                        }
+                        .disabled(!idle || delegate.updates.installing || delegate.updates.checking)
                     }
-                    Button("Choose…") { delegate.chooseCleanupModel() }
-                        .accessibilityLabel("Choose Qwen model")
-                        .disabled(!idle)
-                }
-                if let cleanupStatus = delegate.cleanup.status {
-                    Text(cleanupStatus).foregroundStyle(.secondary)
-                } else if !delegate.languages.cleanupAvailable {
-                    Text("Text cleanup is available for English dictation.").foregroundStyle(.secondary)
+                    Button("Check Now") { delegate.updates.check() }
+                        .disabled(delegate.updates.installing || delegate.updates.checking)
+                } label: {
+                    Text("Software Update")
+                    if delegate.updates.checking {
+                        Text("Checking for updates…")
+                    } else if let message = delegate.updates.message {
+                        Text(message)
+                    }
                 }
             }
         }

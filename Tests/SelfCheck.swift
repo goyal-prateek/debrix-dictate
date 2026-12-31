@@ -97,17 +97,31 @@ struct SelfCheck {
         gatedController.cancel()
         await gated.complete("This cancelled result must never be delivered.")
 
-        output.result = .copyAvailable
+        output.result = .awaitingTextField
         gatedController.start()
         await check { feedback.status.phase == .recording }
         gatedController.stop()
         await gated.waitUntilStarted()
         await gated.complete("Current result")
         await check { feedback.status.canCopy }
+        precondition(feedback.status.message == "Copied. Click a text field to paste.")
+        output.completeDeferredPaste(true)
+        precondition(feedback.status.message == "Paste requested")
         gatedController.copyResult()
         precondition(output.delivered == [transcript, "Current result"])
         precondition(output.copied == ["Current result"])
-        print("Session passed recording meter, repeat-stop, automatic-stop, cancellation, permission denial, silence, and copy checks.")
+        output.result = .awaitingTextField
+        gatedController.start()
+        await check { feedback.status.phase == .recording }
+        gatedController.stop()
+        await gated.waitUntilStarted()
+        await gated.complete("Cancel this pending paste")
+        await check { feedback.status.canCopy }
+        precondition(output.deferredPaste != nil)
+        gatedController.start()
+        precondition(output.deferredPaste == nil)
+        gatedController.cancel()
+        print("Session passed recording meter, repeat-stop, automatic-stop, cancellation, permission denial, silence, copy, and deferred paste checks.")
 
         audio.samples = samples
         output.result = .pasteRequested
@@ -320,11 +334,20 @@ private final class FakeOutput: TextOutput {
     var copied: [String] = []
     var result: OutputResult = .pasteRequested
 
-    func currentDestination() -> (any DictationDestination)? { nil }
+    private(set) var deferredPaste: (@MainActor (Bool) -> Void)?
 
-    func deliver(_ text: String, to destination: (any DictationDestination)?) throws -> OutputResult {
+    func deliver(_ text: String, onDeferredPaste: @escaping @MainActor (Bool) -> Void) throws -> OutputResult {
         delivered.append(text)
+        if result == .awaitingTextField { deferredPaste = onDeferredPaste }
         return result
+    }
+
+    func cancelPendingPaste() { deferredPaste = nil }
+
+    func completeDeferredPaste(_ pasted: Bool) {
+        let complete = deferredPaste
+        cancelPendingPaste()
+        complete?(pasted)
     }
 
     func copy(_ text: String) throws { copied.append(text) }
