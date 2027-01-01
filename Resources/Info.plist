@@ -9,8 +9,8 @@
     <key>CFBundleName</key><string>Debrix Dictate</string>
     <key>CFBundleIconFile</key><string>AppIcon.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.7.4</string>
-    <key>CFBundleVersion</key><string>20</string>
+    <key>CFBundleShortVersionString</key><string>1.7.5</string>
+    <key>CFBundleVersion</key><string>21</string>
     <key>DebrixHomebrewPrefix</key><string>$(DEBRIX_HOMEBREW_PREFIX)</string>
     <key>LSMinimumSystemVersion</key><string>$(MACOSX_DEPLOYMENT_TARGET)</string>
     <key>LSUIElement</key><true/>
